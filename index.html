@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double A Island</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;500;600;700&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --g1: #F5E6A3;
+  --g2: #D4A843;
+  --g3: #B8892C;
+  --g4: #7A5816;
+  --g5: #3D2B07;
+  --ink:   #03060F;
+  --ink2:  #06091A;
+  --ink3:  #090D20;
+  --silver: #C8D0DC;
+  --cream:  #F4EDD8;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'EB Garamond', Georgia, serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% -10%, rgba(212,168,67,0.055) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 10% 80%, rgba(10,20,60,0.6) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 80%, rgba(10,20,60,0.6) 0%, transparent 60%);
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 90% at 50% 50%, transparent 50%, rgba(3,6,15,0.65) 100%);
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+}
+
+/* HERO */
+.hero {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 80px 32px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-lines::before,
+.hero-lines::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+}
+.hero-lines { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-lines::before {
+  top: 18%;
+  background: linear-gradient(90deg, transparent 0%, rgba(212,168,67,0.12) 30%, rgba(212,168,67,0.12) 70%, transparent 100%);
+}
+.hero-lines::after {
+  bottom: 22%;
+  background: linear-gradient(90deg, transparent 0%, rgba(212,168,67,0.08) 30%, rgba(212,168,67,0.08) 70%, transparent 100%);
+}
+
+.v-line {
+  position: absolute;
+  top: 12%; bottom: 18%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(212,168,67,0.1) 30%, rgba(212,168,67,0.1) 70%, transparent);
+}
+.v-line.left  { left:  8%; }
+.v-line.right { right: 8%; }
+
+.moon-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  width: min(480px, 90vw);
+  height: min(480px, 90vw);
+  border-radius: 50%;
+  border: 1px solid rgba(212,168,67,0.07);
+  box-shadow:
+    0 0 0 30px rgba(212,168,67,0.025),
+    0 0 0 70px rgba(212,168,67,0.012),
+    inset 0 0 80px rgba(212,168,67,0.04);
+  pointer-events: none;
+  animation: ring-breathe 8s ease-in-out infinite;
+}
+
+.moon-ring::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,168,67,0.05);
+}
+
+@keyframes ring-breathe {
+  0%,100% { opacity: 0.6; transform: translate(-50%,-58%) scale(1); }
+  50%     { opacity: 1;   transform: translate(-50%,-58%) scale(1.02); }
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.logo-frame {
+  position: relative;
+  margin-bottom: 36px;
+}
+
+.logo-frame::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,168,67,0.14) 0%, transparent 65%);
+  animation: halo 5s ease-in-out infinite;
+}
+
+@keyframes halo {
+  0%,100% { opacity: 0.5; transform: scale(0.96); }
+  50%     { opacity: 1;   transform: scale(1.04); }
+}
+
+.logo-img {
+  display: block;
+  width: clamp(110px, 22vw, 180px);
+  height: clamp(110px, 22vw, 180px);
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  filter:
+    drop-shadow(0 0 16px rgba(212,168,67,0.55))
+    drop-shadow(0 0 48px rgba(245,230,163,0.18))
+    drop-shadow(0 4px 24px rgba(0,0,0,0.6));
+  animation: logo-float 7s ease-in-out infinite;
+}
+
+@keyframes logo-float {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-12px); }
+}
+
+.eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.58rem, 1.3vw, 0.72rem);
+  font-weight: 400;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: var(--g2);
+  opacity: 0.7;
+  margin-bottom: 18px;
+}
+
+.title-main {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(2.4rem, 8vw, 6rem);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: 0.06em;
+  background: linear-gradient(160deg,
+    var(--g4)  0%,
+    var(--g3) 18%,
+    var(--g2) 35%,
+    var(--g1) 50%,
+    var(--g2) 65%,
+    var(--g3) 82%,
+    var(--g4) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: gold-flow 6s ease-in-out infinite;
+}
+
+@keyframes gold-flow {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+.title-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px auto 20px;
+}
+
+.rule-line      { height: 1px; width: clamp(60px, 12vw, 120px); }
+.rule-line.l    { background: linear-gradient(90deg, transparent, var(--g3)); }
+.rule-line.r    { background: linear-gradient(90deg, var(--g3), transparent); }
+.rule-diamond   { width: 5px; height: 5px; background: var(--g2); transform: rotate(45deg); box-shadow: 0 0 8px var(--g1); flex-shrink: 0; }
+.rule-dot       { width: 3px; height: 3px; background: var(--g3); transform: rotate(45deg); flex-shrink: 0; }
+
+.subtitle {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.62rem, 1.5vw, 0.78rem);
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--silver);
+  opacity: 0.5;
+  margin-bottom: 28px;
+}
+
+.tagline {
+  font-family: 'EB Garamond', serif;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-style: italic;
+  color: rgba(244,237,216,0.45);
+  letter-spacing: 0.03em;
+  max-width: 440px;
+  line-height: 1.7;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+
+.scroll-hint span {
+  font-family: 'Cinzel', serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--g3);
+  opacity: 0.45;
+  text-transform: uppercase;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(180deg, var(--g3), transparent);
+  animation: scroll-anim 2.5s ease-in-out infinite;
+  opacity: 0.4;
+}
+
+@keyframes scroll-anim {
+  0%   { transform: scaleY(0); transform-origin: top;    opacity: 0; }
+  40%  { transform: scaleY(1); transform-origin: top;    opacity: 0.6; }
+  80%  { transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* SECTION */
+.section {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 72px 28px;
+}
+
+.section-head {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.section-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--g3);
+  opacity: 0.65;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--g1);
+  text-transform: uppercase;
+}
+
+/* LINK CARDS */
+.link-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
+
+.link-item {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  background: linear-gradient(110deg,
+    rgba(212,168,67,0.04) 0%,
+    rgba(3,6,15,0.7)      60%,
+    rgba(212,168,67,0.02) 100%
+  );
+  border: 1px solid rgba(212,168,67,0.13);
+  border-radius: 2px;
+  text-decoration: none;
+  color: var(--cream);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.4s, transform 0.4s, box-shadow 0.4s;
+  cursor: pointer;
+}
+
+.link-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, rgba(212,168,67,0.0) 0%, rgba(212,168,67,0.07) 50%, rgba(212,168,67,0.0) 100%);
+  transform: translateX(-100%);
+  transition: transform 0.6s cubic-bezier(0.23,1,0.32,1);
+}
+
+.link-item::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 12%; bottom: 12%;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--g2), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.link-item:hover {
+  border-color: rgba(212,168,67,0.38);
+  transform: translateX(5px);
+  box-shadow: -3px 0 24px rgba(212,168,67,0.08), 0 4px 32px rgba(0,0,0,0.35);
+}
+
+.link-item:hover::before { transform: translateX(100%); }
+.link-item:hover::after  { opacity: 1; }
+
+.li-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 2px;
+  background: rgba(212,168,67,0.05);
+  border: 1px solid rgba(212,168,67,0.1);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition: border-color 0.4s, background 0.4s;
+}
+
+.link-item:hover .li-icon {
+  background: rgba(212,168,67,0.1);
+  border-color: rgba(212,168,67,0.25);
+}
+
+.li-icon img {
+  width: 26px; height: 26px;
+  object-fit: contain;
+  transition: filter 0.4s, transform 0.4s;
+  filter: drop-shadow(0 0 4px rgba(212,168,67,0.3));
+}
+
+.link-item:hover .li-icon img {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(212,168,67,0.6));
+}
+
+.li-text { position: relative; z-index: 1; }
+
+.li-name {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--g1);
+  margin-bottom: 3px;
+}
+
+.li-desc {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: rgba(244,237,216,0.38);
+}
+
+.li-arrow {
+  font-size: 0.8rem;
+  color: var(--g3);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  position: relative;
+  z-index: 1;
+}
+
+.link-item:hover .li-arrow { opacity: 0.8; transform: translateX(3px); }
+
+/* MAP CARD */
+.map-wrapper {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 28px 90px;
+}
+
+.map-card {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid rgba(212,168,67,0.18);
+  border-radius: 3px;
+  overflow: hidden;
+  transition: border-color 0.5s, box-shadow 0.5s, transform 0.5s;
+  background: linear-gradient(145deg,
+    rgba(212,168,67,0.04)  0%,
+    rgba(3,6,15,0.96)      40%,
+    rgba(10,18,40,0.96)    100%
+  );
+}
+
+.map-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, var(--g2) 50%, transparent 95%);
+  transform: scaleX(0.3);
+  transition: transform 0.5s ease;
+}
+
+.map-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, rgba(212,168,67,0.3) 50%, transparent 95%);
+  transform: scaleX(0.3);
+  transition: transform 0.5s ease 0.1s;
+}
+
+.map-card:hover {
+  border-color: rgba(212,168,67,0.42);
+  box-shadow:
+    0 0 0 1px rgba(212,168,67,0.06),
+    0 16px 48px rgba(0,0,0,0.55),
+    0  4px 20px rgba(212,168,67,0.08);
+  transform: translateY(-4px);
+}
+
+.map-card:hover::before,
+.map-card:hover::after { transform: scaleX(1); }
+
+.map-card .corner {
+  position: absolute;
+  width: 18px; height: 18px;
+  pointer-events: none;
+}
+
+.map-card .corner.tl { top:8px;    left:8px;   border-top:1px solid var(--g3);    border-left:1px solid var(--g3); }
+.map-card .corner.tr { top:8px;    right:8px;  border-top:1px solid var(--g3);    border-right:1px solid var(--g3); }
+.map-card .corner.bl { bottom:8px; left:8px;   border-bottom:1px solid var(--g3); border-left:1px solid var(--g3); }
+.map-card .corner.br { bottom:8px; right:8px;  border-bottom:1px solid var(--g3); border-right:1px solid var(--g3); }
+
+.map-inner {
+  padding: 44px 36px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.map-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--g3);
+  opacity: 0.6;
+  margin-bottom: 20px;
+}
+
+.map-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(1.3rem, 4.5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: linear-gradient(160deg, var(--g4), var(--g2) 40%, var(--g1) 60%, var(--g2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.map-body {
+  font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+  font-style: italic;
+  color: rgba(244,237,216,0.4);
+  line-height: 1.8;
+  max-width: 380px;
+  margin: 0 auto 32px;
+  letter-spacing: 0.02em;
+}
+
+.map-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 36px;
+  border: 1px solid rgba(212,168,67,0.4);
+  background: rgba(212,168,67,0.04);
+  color: var(--g1);
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-radius: 1px;
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+  pointer-events: none;
+}
+
+.map-card:hover .map-cta {
+  background: rgba(212,168,67,0.1);
+  border-color: rgba(212,168,67,0.7);
+  box-shadow: 0 0 20px rgba(212,168,67,0.15);
+}
+
+.map-cta-icon { transition: transform 0.3s; }
+.map-card:hover .map-cta-icon { transform: translateX(3px); }
+
+/* MODAL */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3,6,15,0.92);
+  backdrop-filter: blur(14px) saturate(0.8);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  background: linear-gradient(145deg, var(--ink3), var(--ink2));
+  border: 1px solid rgba(212,168,67,0.25);
+  border-radius: 3px;
+  padding: 48px 36px 40px;
+  text-align: center;
+  transform: translateY(32px) scale(0.96);
+  transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,168,67,0.04);
+}
+
+.overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--g1), transparent);
+}
+
+.modal .corner { position: absolute; width: 14px; height: 14px; }
+.modal .corner.tl { top:6px;    left:6px;   border-top:1px solid var(--g3);    border-left:1px solid var(--g3); }
+.modal .corner.tr { top:6px;    right:6px;  border-top:1px solid var(--g3);    border-right:1px solid var(--g3); }
+.modal .corner.bl { bottom:6px; left:6px;   border-bottom:1px solid var(--g3); border-left:1px solid var(--g3); }
+.modal .corner.br { bottom:6px; right:6px;  border-bottom:1px solid var(--g3); border-right:1px solid var(--g3); }
+
+.modal-close {
+  position: absolute;
+  top: 14px; right: 16px;
+  background: none; border: none;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: rgba(244,237,216,0.25);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.modal-close:hover { color: var(--g2); }
+
+.modal-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--g3);
+  opacity: 0.6;
+  margin-bottom: 14px;
+}
+
+.modal-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--g1);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+
+.modal-sub {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: rgba(244,237,216,0.35);
+  margin-bottom: 24px;
+}
+
+.modal-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.modal-rule-line      { height: 1px; width: 60px; }
+.modal-rule-line.l    { background: linear-gradient(90deg, transparent, var(--g4)); }
+.modal-rule-line.r    { background: linear-gradient(90deg, var(--g4), transparent); }
+.modal-rule-gem       { width: 4px; height: 4px; background: var(--g3); transform: rotate(45deg); }
+
+.modal-body {
+  font-size: 0.92rem;
+  font-style: italic;
+  color: rgba(244,237,216,0.42);
+  line-height: 1.75;
+  margin-bottom: 30px;
+}
+
+.modal-confirm {
+  display: inline-block;
+  padding: 13px 38px;
+  background: linear-gradient(135deg, var(--g4) 0%, var(--g3) 40%, var(--g2) 60%, var(--g3) 100%);
+  background-size: 200% 100%;
+  color: var(--ink);
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 1px;
+  transition: background-position 0.4s, box-shadow 0.4s, transform 0.3s;
+}
+
+.modal-confirm:hover {
+  background-position: right center;
+  box-shadow: 0 0 30px rgba(212,168,67,0.4);
+  transform: translateY(-2px);
+}
+
+.modal-dismiss {
+  display: block;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(244,237,216,0.22);
+  cursor: pointer;
+  transition: color 0.2s;
+  letter-spacing: 0.04em;
+}
+.modal-dismiss:hover { color: rgba(244,237,216,0.6); }
+
+/* FOOTER */
+.footer {
+  border-top: 1px solid rgba(212,168,67,0.07);
+  padding: 32px 28px 48px;
+  text-align: center;
+}
+
+.footer-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.footer-rule-line     { height: 1px; width: 60px; }
+.footer-rule-line.l   { background: linear-gradient(90deg, transparent, rgba(212,168,67,0.3)); }
+.footer-rule-line.r   { background: linear-gradient(90deg, rgba(212,168,67,0.3), transparent); }
+.footer-rule-gem      { width: 4px; height: 4px; background: rgba(212,168,67,0.4); transform: rotate(45deg); }
+
+.footer-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--g3);
+  opacity: 0.5;
+  margin-bottom: 6px;
+}
+
+.footer-copy {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: rgba(244,237,216,0.18);
+}
+
+/* SCROLL REVEAL */
+.fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.fade-up.in { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 520px) {
+  .map-inner    { padding: 32px 22px; }
+  .section      { padding: 56px 20px; }
+  .map-wrapper  { padding: 0 20px 70px; }
+  .modal        { padding: 40px 24px 32px; }
+  .v-line       { display: none; }
+  .link-item    { grid-template-columns: 44px 1fr auto; gap: 14px; padding: 16px 18px; }
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-layer"></div>
+<div class="vignette"></div>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="hero-lines"></div>
+    <div class="v-line left"></div>
+    <div class="v-line right"></div>
+    <div class="moon-ring"></div>
+
+    <div class="hero-inner">
+      <div class="logo-frame">
+        <img class="logo-img"
+          src="https://i.ibb.co.com/Z1tHsGpH/no-Filter-1-removebg-preview.png"
+          alt="Double A Island">
+      </div>
+
+      <p class="eyebrow">Roblox Community</p>
+
+      <h1 class="title-main">Double A Island</h1>
+
+      <div class="title-rule">
+        <div class="rule-line l"></div>
+        <div class="rule-dot"></div>
+        <div class="rule-diamond"></div>
+        <div class="rule-dot"></div>
+        <div class="rule-line r"></div>
+      </div>
+
+      <p class="subtitle">Est. Community &nbsp;·&nbsp; Premium &nbsp;·&nbsp; Exclusive</p>
+      <p class="tagline">Selamat datang di pulau kami —<br>tempat petualangan bertemu kebersamaan</p>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section class="section">
+    <div class="section-head fade-up">
+      <span class="section-label">Komunitas</span>
+      <h2 class="section-title">Bergabung &amp; Dukung</h2>
+    </div>
+
+    <ul class="link-list">
+
+      <li class="fade-up">
+        <a href="https://bagibagi.co" target="_blank" class="link-item" rel="noopener">
+          <div class="li-icon"><img src="https://i.ibb.co.com/m5mrFyDx/bagibagi-09.webp" alt="Bagi-Bagi"></div>
+          <div class="li-text">
+            <div class="li-name">Bagi-Bagi &amp; Donasi</div>
+            <div class="li-desc">Dukung komunitas — setiap kontribusi sangat berarti</div>
+          </div>
+          <span class="li-arrow">→</span>
+        </a>
+      </li>
+
+      <li class="fade-up">
+        <a href="https://discord.gg/" target="_blank" class="link-item" rel="noopener">
+          <div class="li-icon"><img src="https://i.ibb.co.com/7tcbPXXG/discord-logo-01-discord-logo-11562849833clsolz2mbc-removebg-preview.png" alt="Discord"></div>
+          <div class="li-text">
+            <div class="li-name">Server Discord</div>
+            <div class="li-desc">Bergabung dan ngobrol bersama seluruh anggota</div>
+          </div>
+          <span class="li-arrow">→</span>
+        </a>
+      </li>
+
+      <li class="fade-up">
+        <a href="https://www.roblox.com/groups/" target="_blank" class="link-item" rel="noopener">
+          <div class="li-icon"><img src="https://i.ibb.co.com/wZsX8RTr/images-removebg-preview.png" alt="Roblox"></div>
+          <div class="li-text">
+            <div class="li-name">Community Roblox</div>
+            <div class="li-desc">Ikuti grup resmi Double A Island di Roblox</div>
+          </div>
+          <span class="li-arrow">→</span>
+        </a>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- MAP -->
+  <div class="map-wrapper">
+    <div class="section-head fade-up" style="text-align:center;margin-bottom:32px;">
+      <span class="section-label">Roblox</span>
+      <h2 class="section-title">Jelajahi Map</h2>
+    </div>
+
+    <div class="map-card fade-up" id="mapCard" role="button" tabindex="0">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <div class="map-inner">
+        <p class="map-kicker">Official Map</p>
+        <h3 class="map-title">Double A Island</h3>
+        <p class="map-body">Pulau eksklusif penuh petualangan dan keindahan tropis. Klik untuk mulai menjelajah bersama komunitas kami.</p>
+        <div class="map-cta">
+          <span>Jelajahi Sekarang</span>
+          <span class="map-cta-icon">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-rule">
+      <div class="footer-rule-line l"></div>
+      <div class="footer-rule-gem"></div>
+      <div class="footer-rule-line r"></div>
+    </div>
+    <p class="footer-name">Double A Island</p>
+    <p class="footer-copy">Made with care for our Island Community</p>
+  </footer>
+
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
+
+    <button class="modal-close" id="modalClose">ESC</button>
+
+    <p class="modal-eyebrow">Navigasi</p>
+    <h4 class="modal-title">Double A Island</h4>
+    <p class="modal-sub">Roblox · Official Map</p>
+
+    <div class="modal-rule">
+      <div class="modal-rule-line l"></div>
+      <div class="modal-rule-gem"></div>
+      <div class="modal-rule-line r"></div>
+    </div>
+
+    <p class="modal-body">Kamu akan diarahkan ke halaman map ini di Roblox. Pastikan kamu sudah login ke akun Robloxmu terlebih dahulu.</p>
+
+    <a href="https://www.roblox.com/games/" id="modalBtn"
+       class="modal-confirm" target="_blank" rel="noopener">
+      Buka Map
+    </a>
+    <span class="modal-dismiss" id="modalDismiss">Kembali ke halaman</span>
+  </div>
+</div>
+
+<script>
+/* STARFIELD */
+const cnv = document.getElementById('bg-canvas');
+const ctx = cnv.getContext('2d');
+
+function resize() {
+  cnv.width  = window.innerWidth;
+  cnv.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const STAR_COUNT = 200;
+const stars = Array.from({ length: STAR_COUNT }, () => ({
+  x:    Math.random(),
+  y:    Math.random() * 0.85,
+  r:    Math.pow(Math.random(), 3) * 1.6 + 0.15,
+  a:    Math.random(),
+  da:   (Math.random() * 0.003 + 0.0005) * (Math.random() < 0.5 ? 1 : -1),
+  gold: Math.random() < 0.12
+}));
+
+class Mote {
+  constructor(init) { this.reset(init); }
+  reset(init = false) {
+    this.x    = Math.random() * cnv.width;
+    this.y    = init ? Math.random() * cnv.height : cnv.height + 4;
+    this.r    = Math.random() * 1.1 + 0.2;
+    this.vy   = -(Math.random() * 0.3 + 0.08);
+    this.vx   = (Math.random() - 0.5) * 0.14;
+    this.life = 0;
+    this.max  = Math.random() * 350 + 200;
+    this.gold = Math.random() < 0.5;
+  }
+  tick() {
+    this.x += this.vx; this.y += this.vy; this.life++;
+    if (this.life > this.max || this.y < -8) this.reset();
+  }
+  draw() {
+    const a = Math.sin((this.life / this.max) * Math.PI) * 0.45;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = this.gold ? `rgba(212,168,67,${a})` : `rgba(200,208,220,${a*0.5})`;
+    ctx.fill();
+  }
+}
+
+const motes = Array.from({ length: 55 }, () => new Mote(true));
+
+function frame() {
+  ctx.clearRect(0, 0, cnv.width, cnv.height);
+  stars.forEach(s => {
+    s.a = Math.max(0, Math.min(1, s.a + s.da));
+    if (s.a >= 1 || s.a <= 0) s.da *= -1;
+    ctx.beginPath();
+    ctx.arc(s.x * cnv.width, s.y * cnv.height, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.gold ? `rgba(212,168,67,${s.a*0.85})` : `rgba(255,255,255,${s.a*0.7})`;
+    ctx.fill();
+  });
+  motes.forEach(m => { m.tick(); m.draw(); });
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* MODAL */
+const overlay      = document.getElementById('overlay');
+const mapCard      = document.getElementById('mapCard');
+const modalClose   = document.getElementById('modalClose');
+const modalDismiss = document.getElementById('modalDismiss');
+
+const openModal  = () => { overlay.classList.add('open');    document.body.style.overflow = 'hidden'; };
+const closeModal = () => { overlay.classList.remove('open'); document.body.style.overflow = ''; };
+
+mapCard.addEventListener('click', openModal);
+mapCard.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openModal(); });
+modalClose.addEventListener('click', closeModal);
+modalDismiss.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* SCROLL REVEAL */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const items = e.target.closest('ul')
+      ? e.target.closest('ul').querySelectorAll('.fade-up')
+      : null;
+    if (items) {
+      items.forEach((el, i) => setTimeout(() => el.classList.add('in'), i * 130));
+    } else {
+      e.target.classList.add('in');
+    }
+    io.unobserve(e.target);
+  });
+}, { threshold: 0.07 });
+
+document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
